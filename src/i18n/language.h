@@ -1,0 +1,20 @@
+/*
+ * Created on: 2026-12-28
+ * Author(s): Toni Fey
+ * License: MIT
+ * Description: Declaration of localized string identifiers used by the ESP32
+ *              Weather Display and status screens (i18n strings).
+ */
+
+#pragma once
+
+struct Strings
+{
+    const char* wifiFailed;
+    const char* fetchingFailed;
+    const char* excellent;
+    const char* good;
+    const char* fair;
+    const char* weak;
+    const char* noConnection;
+};
