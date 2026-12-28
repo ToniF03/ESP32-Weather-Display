@@ -8,9 +8,7 @@ An ESP32-based e-paper weather display built with PlatformIO and Arduino. The fi
 - Hourly forecast view with temperature and precipitation data
 - UV index, humidity, visibility, sunrise, and sunset information
 - Wind direction, wind speed, and gust indicators
-- Battery monitoring through an ADS1115 ADC
 - Wi-Fi connectivity and NTP time synchronization
-- Telegram integration support through CTBot
 - Low-power deep-sleep handling for battery-powered operation
 
 ## Hardware
@@ -19,9 +17,7 @@ This project is built for an ESP32 DoIT DevKit V1 with a 7.5-inch GxEPD2 tri-col
 
 The current firmware also uses:
 
-- ADS1115 analog-to-digital converter for battery measurement
 - Wi-Fi for weather and time updates
-- Optional Telegram notification support
 
 ## Requirements
 
@@ -30,7 +26,6 @@ The current firmware also uses:
 - Compatible e-paper display supported by GxEPD2
 - OpenWeatherMap API key
 - Wi-Fi credentials
-- Telegram bot token if Telegram features are enabled
 
 ## Configuration
 
@@ -41,7 +36,6 @@ The firmware expects values similar to:
 - `WIFI_SSID`
 - `WIFI_PASSWORD`
 - `OPENWEATHERMAP_KEY`
-- `TELEGRAM_KEY`
 
 ## Build and Upload
 
