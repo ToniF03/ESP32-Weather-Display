@@ -1,3 +1,8 @@
+#pragma once
+
+#include <Arduino.h>
+#include <Adafruit_GFX.h>
+
 // 16 x 16
 const unsigned char wi_moon_alt_waning_crescent_6_16x16[] PROGMEM = {
   0xff, 0xff, 0xff, 0xff, 0xf8, 0x1f, 0xf4, 0x0f, 0xe8, 0x07, 0xd8, 0x03,

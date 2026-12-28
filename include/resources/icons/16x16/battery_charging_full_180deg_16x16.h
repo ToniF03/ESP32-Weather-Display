@@ -1,3 +1,8 @@
+#pragma once
+
+#include <Arduino.h>
+#include <Adafruit_GFX.h>
+
 // 16 x 16
 const unsigned char battery_charging_full_180deg_16x16[] PROGMEM = {
   0xff, 0xff, 0xf8, 0x1f, 0xf8, 0x1f, 0xf8, 0x1f, 0xf8, 0x9f, 0xf9, 0x9f,

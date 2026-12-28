@@ -1,3 +1,8 @@
+#pragma once
+
+#include <Arduino.h>
+#include <Adafruit_GFX.h>
+
 // 16 x 16
 const unsigned char wi_moon_alt_waxing_gibbous_1_16x16[] PROGMEM = {
   0xff, 0xff, 0xff, 0xff, 0xf8, 0x9f, 0xf0, 0xef, 0xe1, 0xf7, 0xc1, 0xfb,
