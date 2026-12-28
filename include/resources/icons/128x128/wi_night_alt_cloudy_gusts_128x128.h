@@ -1,3 +1,8 @@
+#pragma once
+
+#include <Arduino.h>
+#include <Adafruit_GFX.h>
+
 // 128 x 128
 const unsigned char wi_night_alt_cloudy_gusts_128x128[] PROGMEM = {
   0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
