@@ -1,3 +1,8 @@
+#pragma once
+
+#include <Arduino.h>
+#include <Adafruit_GFX.h>
+
 // 24 x 24
 const unsigned char wind_direction_meteorological_21deg_24x24[] PROGMEM = {
   0xff, 0xff, 0xff, 0xff, 0xbf, 0xff, 0xff, 0x9f, 0xff, 0xff, 0x8f, 0xff,
