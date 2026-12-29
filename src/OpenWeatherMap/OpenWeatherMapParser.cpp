@@ -45,3 +45,30 @@ DailyForecast *OpenWeatherMapParser::parseDailyForecast() {
 
     return forecast;
 }
+
+CurrentForecast *OpenWeatherMapParser::parseCurrentWeatherData() {
+    CurrentForecast *forecast = new CurrentForecast();
+    String response = client.getCurrentWeatherData();
+    JsonDocument doc;
+    DeserializationError error = deserializeJson(doc, response);
+    if (error)
+    {
+        Serial.println("[!] Error occurred while fetching the current forecast: " + String(error.c_str()));
+        return nullptr;
+    }
+
+    forecast->temp = doc["data"][0]["temp"].as<float>();
+    forecast->feelsLike = doc["data"][0]["feels_like"].as<float>();
+    forecast->weatherConditionId = doc["data"][0]["weather"][0]["id"].as<int>();
+    forecast->weatherDescription = doc["data"][0]["weather"][0]["description"].as<String>();
+    forecast->clouds = doc["data"][0]["clouds"].as<int>();
+    forecast->wind_speed = doc["data"][0]["wind_speed"].as<float>();
+    forecast->wind_gust = doc["data"][0]["wind_gust"].as<float>();
+    forecast->wind_deg = doc["data"][0]["wind_deg"].as<int>();
+    forecast->humidity = doc["data"][0]["humidity"].as<int>();
+    forecast->sunriseEpochTime = doc["data"][0]["sunrise"].as<time_t>();
+    forecast->sunsetEpochTime = doc["data"][0]["sunset"].as<time_t>();
+    forecast->visibility = doc["data"][0]["visibility"].as<float>() / 1000;
+
+    return forecast;
+}

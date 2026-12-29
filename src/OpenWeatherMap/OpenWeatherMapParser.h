@@ -9,13 +9,15 @@
 
 #include <ArduinoJson.h> // JSON parsing for API responses
 #include "OpenWeatherMapClient.h"
-#include "../models/dailyForecast.h"
+#include "models/dailyForecast.h"
+#include "models/currentForecast.h"
 
 class OpenWeatherMapParser
 {
 public:
     explicit OpenWeatherMapParser(const String apiKey, const String latitude, const String longitude, const String units = "metric", const String lang = "en");
     DailyForecast *parseDailyForecast();
+    CurrentForecast *parseCurrentWeatherData();
 private:
     OpenWeatherMapClient client;    
 };
