@@ -12,6 +12,8 @@
 
 constexpr Strings German =
     {
+        "de",
+
         "Englisch",
         "Deutsch",
         "Russisch",

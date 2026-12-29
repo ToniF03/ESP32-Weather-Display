@@ -10,6 +10,8 @@
 
 struct Strings
 {
+    const char* languageCode;
+
     const char* english;
     const char* german;
     const char* russian;

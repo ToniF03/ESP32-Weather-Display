@@ -12,6 +12,8 @@
 
 constexpr Strings Russian =
     {
+        "ru",
+
         "Английский",
         "Немецкий",
         "Русский",
