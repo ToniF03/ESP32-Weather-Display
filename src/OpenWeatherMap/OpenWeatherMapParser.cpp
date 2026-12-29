@@ -114,6 +114,5 @@ QuarterHourForecast *OpenWeatherMapParser::parseQuarterHourlyForecastData()
         forecast[index].pop = doc["data"][i]["pop"].as<float>();
         index++;
     }
-    Serial.println("===========================================");
     return forecast;
 }
