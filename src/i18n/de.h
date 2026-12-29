@@ -19,6 +19,15 @@ constexpr Strings German =
         "WLAN-Verbindung fehlgeschlagen",
         "Fehler beim Abrufen der Daten",
         "Niedriger Batteriestand",
+        "Fehler beim Abrufen der Zeit",
+
+        "Montag",
+        "Dienstag",
+        "Mittwoch",
+        "Donnerstag",
+        "Freitag",
+        "Samstag",
+        "Sonntag",
 
         "Ausgezeichnet",
         "Gut",

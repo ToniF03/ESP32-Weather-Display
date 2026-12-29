@@ -24,6 +24,7 @@ public:
     void drawConnectionError();
     void drawFetchingError();
     void drawLowBattery();
+    void drawFailedTimeFetch();
     void init(const int rotation, const uint16_t textColor);
     void hibernate();
 

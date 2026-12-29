@@ -19,6 +19,15 @@ constexpr Strings English =
         "WiFi Connection failed",
         "Fetching data failed",
         "Low Battery",
+        "Failed to fetch time",
+
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
 
         "Excellent",
         "Good",

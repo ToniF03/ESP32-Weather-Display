@@ -13,9 +13,20 @@ struct Strings
     const char* english;
     const char* german;
     const char* russian;
+
     const char* wifiFailed;
     const char* fetchingFailed;
     const char* lowBattery;
+    const char* failedTimeFetch;
+
+    const char* monday;
+    const char* tuesday;
+    const char* wednesday;
+    const char* thursday;
+    const char* friday;
+    const char* saturday;
+    const char* sunday;
+
     const char* excellent;
     const char* good;
     const char* fair;
