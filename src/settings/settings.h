@@ -14,10 +14,17 @@ enum class Language
     Russian
 };
 
+enum class Units
+{
+    Metric,
+    Imperial
+};
+
 class Settings
 {
 public:
     static Language language;
     static char Longitude[12];
     static char Latitude[12];
+    static Units units;
 };
