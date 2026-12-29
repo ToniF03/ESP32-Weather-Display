@@ -8,6 +8,7 @@
 #include <resources/icons/16x16/wifi_3_bar_16x16.h>
 #include <resources/icons/196x196/wifi_x_196x196.h>
 #include <resources/icons/196x196/wi_cloud_down_196x196.h>
+#include <resources/icons/196x196/wi_time_4_196x196.h>
 
 namespace DisplayAssets
 {
@@ -24,6 +25,11 @@ namespace DisplayAssets
     const uint8_t *wiCloudDown_196x196()
     {
         return wi_cloud_down_196x196;
+    }
+
+    const uint8_t *wiTime4196x196()
+    {
+        return wi_time_4_196x196;
     }
 
     const uint8_t *time16x16()

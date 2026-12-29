@@ -137,9 +137,39 @@ void DisplayRenderer::drawLowBattery()
 
         int16_t tbx, tby;
         uint16_t tbw, tbh;
-        _display.getTextBounds(getStrings().lowBattery, 0, 0, &tbx, &tby, &tbw, &tbh);
+        String firstPart;
+        String secondPart;
+        splitAtTwoThirdsOfSpaces(getStrings().lowBattery, firstPart, secondPart);
+        _display.getTextBounds(firstPart, 0, 0, &tbx, &tby, &tbw, &tbh);
         _display.setCursor(400 - (tbw / 2), 350);
-        _display.print(getStrings().lowBattery);
+        _display.print(firstPart);
+
+        _display.getTextBounds(secondPart, 0, 350 + tbh + 30, &tbx, &tby, &tbw, &tbh);
+        _display.setCursor(400 - (tbw / 2), tby);
+        _display.print(secondPart);
+    } while (_display.nextPage());
+}
+
+void DisplayRenderer::drawFailedTimeFetch()
+{
+    _display.setFont(DisplayAssets::robotoRegular11pt());
+    do
+    {
+        _display.fillScreen(GxEPD_WHITE);
+        _display.fillRect(302, 142, 196, 196, GxEPD_BLACK);
+        _display.drawBitmap(302, 142, DisplayAssets::wiTime4196x196(), 196, 196, GxEPD_WHITE);
+
+        int16_t tbx, tby;
+        uint16_t tbw, tbh;
+        String firstPart;
+        String secondPart;
+        splitAtTwoThirdsOfSpaces(getStrings().failedTimeFetch, firstPart, secondPart);
+        _display.getTextBounds(firstPart, 0, 0, &tbx, &tby, &tbw, &tbh);
+        _display.setCursor(400 - (tbw / 2), 368); // 30 px top margin
+        _display.print(firstPart);
+        _display.getTextBounds(secondPart, 0, 368 + tbh + 30, &tbx, &tby, &tbw, &tbh);
+        _display.setCursor(400 - (tbw / 2), tby);
+        _display.print(secondPart);
     } while (_display.nextPage());
 }
 
