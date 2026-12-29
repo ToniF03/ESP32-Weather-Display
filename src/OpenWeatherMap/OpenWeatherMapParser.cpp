@@ -16,15 +16,16 @@
  * @param lang The language for the response (default is "en").
  */
 OpenWeatherMapParser::OpenWeatherMapParser(const String apiKey, const String latitude, const String longitude, const String units, const String lang)
-    : client(apiKey, latitude, longitude, units, lang) {
-
+    : client(apiKey, latitude, longitude, units, lang)
+{
 }
 
 /**
  * @brief Parses the daily forecast data from the OpenWeatherMap API.
  * @return A pointer to an array of DailyForecast objects, or nullptr if parsing fails.
  */
-DailyForecast *OpenWeatherMapParser::parseDailyForecast() {
+DailyForecast *OpenWeatherMapParser::parseDailyForecast()
+{
     DailyForecast *forecast = new DailyForecast[5];
     String response = client.getDailyForecastData();
     JsonDocument doc;
@@ -35,7 +36,8 @@ DailyForecast *OpenWeatherMapParser::parseDailyForecast() {
         return nullptr;
     }
 
-    for (int i = 1; i <= 5; i++) {
+    for (int i = 1; i <= 5; i++)
+    {
         forecast[i - 1].temperatureMin = doc["data"][i]["temp"]["min"].as<float>();
         forecast[i - 1].temperatureMax = doc["data"][i]["temp"]["max"].as<float>();
         forecast[i - 1].weatherConditionId = doc["data"][i]["weather"][0]["id"].as<int>();
@@ -46,7 +48,8 @@ DailyForecast *OpenWeatherMapParser::parseDailyForecast() {
     return forecast;
 }
 
-CurrentForecast *OpenWeatherMapParser::parseCurrentWeatherData() {
+CurrentForecast *OpenWeatherMapParser::parseCurrentWeatherData()
+{
     CurrentForecast *forecast = new CurrentForecast();
     String response = client.getCurrentWeatherData();
     JsonDocument doc;
@@ -70,5 +73,47 @@ CurrentForecast *OpenWeatherMapParser::parseCurrentWeatherData() {
     forecast->sunsetEpochTime = doc["data"][0]["sunset"].as<time_t>();
     forecast->visibility = doc["data"][0]["visibility"].as<float>() / 1000;
 
+    return forecast;
+}
+
+QuarterHourForecast *OpenWeatherMapParser::parseQuarterHourlyForecastData()
+{
+    QuarterHourForecast *forecast = new QuarterHourForecast[96];
+    String response = client.getQuarterHourlyForecastData();
+
+    int index = 0;
+
+    JsonDocument doc;
+    DeserializationError error = deserializeJson(doc, response);
+
+    if (error)
+    {
+        Serial.println("[!] Error occurred while fetching the quarter-hour forecast: " + String(error.c_str()));
+        return nullptr;
+    }
+
+    for (int i = 0; i < 50; i++)
+    {
+        forecast[i].temp = doc["data"][i]["temp"].as<float>();
+        forecast[i].pop = doc["data"][i]["pop"].as<float>();
+        index++;
+    }
+
+    String newLink = doc["next"].as<String>();
+    newLink.replace("http:", "https:");
+    response = client.receiveData(newLink.c_str());
+    error = deserializeJson(doc, response);
+    if (error)
+    {
+        Serial.println("[!] Error occurred while fetching the quarter-hour forecast: " + String(error.c_str()));
+        return nullptr;
+    }
+    for (int i = 0; i < 46; i++)
+    {
+        forecast[index].temp = doc["data"][i]["temp"].as<float>();
+        forecast[index].pop = doc["data"][i]["pop"].as<float>();
+        index++;
+    }
+    Serial.println("===========================================");
     return forecast;
 }

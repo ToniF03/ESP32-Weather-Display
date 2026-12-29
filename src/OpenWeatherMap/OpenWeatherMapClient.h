@@ -19,6 +19,7 @@ public:
     String getDailyForecastData();
     String getCurrentWeatherData();
     String getQuarterHourlyForecastData();
+    String receiveData(const char *URL);
 
 private:
     const char *dailyForecastURL = "https://api.openweathermap.org/data/4.0/onecall/timeline/1day?";
@@ -30,5 +31,4 @@ private:
     String _units;
     String _lang;
     String _parameters;
-    String receiveData(const char *URL);
 };

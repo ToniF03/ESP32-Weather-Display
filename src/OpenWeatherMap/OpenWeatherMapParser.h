@@ -11,6 +11,7 @@
 #include "OpenWeatherMapClient.h"
 #include "models/dailyForecast.h"
 #include "models/currentForecast.h"
+#include "models/quarterHourForecast.h"
 
 class OpenWeatherMapParser
 {
@@ -18,6 +19,7 @@ public:
     explicit OpenWeatherMapParser(const String apiKey, const String latitude, const String longitude, const String units = "metric", const String lang = "en");
     DailyForecast *parseDailyForecast();
     CurrentForecast *parseCurrentWeatherData();
+    QuarterHourForecast *parseQuarterHourlyForecastData();
 private:
     OpenWeatherMapClient client;    
 };

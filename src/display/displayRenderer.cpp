@@ -20,6 +20,7 @@ void DisplayRenderer::init(const int rotation,
     _display.setRotation(rotation);
     _display.setTextColor(textColor);
     _display.firstPage();
+    Serial.println("[✓] Display initialized successfully");
 }
 
 void DisplayRenderer::drawDemo()

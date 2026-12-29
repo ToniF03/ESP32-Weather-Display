@@ -11,5 +11,5 @@
 
 Language Settings::language = Language::English;
 Units Settings::units = Units::Metric;
-char Settings::Longitude[12] = "49.63";
-char Settings::Latitude[12] = "8.36";
+char Settings::Latitude[12] = "49.63278";
+char Settings::Longitude[12] = "8.35916";
