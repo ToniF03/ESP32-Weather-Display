@@ -32,6 +32,11 @@ namespace DisplayAssets
         return wi_time_4_196x196;
     }
 
+    const uint8_t *wiTime16x16()
+    {
+        return wi_time_1_16x16;
+    }
+
     const uint8_t *time16x16()
     {
         return wi_time_1_16x16;

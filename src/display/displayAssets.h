@@ -9,6 +9,7 @@ namespace DisplayAssets
     const uint8_t *wifiX196x196();
     const uint8_t *wiCloudDown_196x196();
     const uint8_t *wiTime4196x196();
+    const uint8_t *wiTime16x16();
     const uint8_t *time16x16();
     const uint8_t *wifi16x16();
     const uint8_t *wifi3Bar16x16();
