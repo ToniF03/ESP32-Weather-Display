@@ -94,7 +94,7 @@ String TimeManager::getFormattedDateTime() const
 uint64_t TimeManager::getSleepDurationUs() const
 {
     tm time;
-    float timeTillWakeUp;
+    float timeTillWakeUp = TimeConfig::SleepTime;
 
     ::getLocalTime(&time);
 
