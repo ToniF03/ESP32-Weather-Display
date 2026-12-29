@@ -18,4 +18,6 @@ class Settings
 {
 public:
     static Language language;
+    static char Longitude[12];
+    static char Latitude[12];
 };

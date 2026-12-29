@@ -10,3 +10,5 @@
 #include "Settings.h"
 
 Language Settings::language = Language::English;
+char Settings::Longitude[12] = "49.63";
+char Settings::Latitude[12] = "8.36";
