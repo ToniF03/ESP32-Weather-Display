@@ -69,6 +69,10 @@ void DisplayRenderer::splitAtTwoThirdsOfSpaces(const String &text, String &first
 
 void DisplayRenderer::drawConnectionError()
 {
+    String firstPart;
+    String secondPart;
+    splitAtTwoThirdsOfSpaces(getStrings().wifiFailed, firstPart, secondPart);
+
     _display.firstPage();
     _display.setFont(DisplayAssets::robotoRegular11pt());
     do
@@ -80,14 +84,11 @@ void DisplayRenderer::drawConnectionError()
 
         int16_t tbx, tby;
         uint16_t tbw, tbh;
-        String firstPart;
-        String secondPart;
-        splitAtTwoThirdsOfSpaces(getStrings().wifiFailed, firstPart, secondPart);
         _display.getTextBounds(firstPart, 0, 0, &tbx, &tby, &tbw, &tbh);
         _display.setCursor(400 - (tbw / 2), 368); // 30 px top margin
         _display.print(firstPart);
 
-        _display.getTextBounds(secondPart, 0, 368 + tbh + 30, &tbx, &tby, &tbw, &tbh);
+        _display.getTextBounds(secondPart, 0, 368 + tbh + 25, &tbx, &tby, &tbw, &tbh);
         _display.setCursor(400 - (tbw / 2), tby);
         _display.print(secondPart);
     } while (_display.nextPage());
@@ -95,6 +96,10 @@ void DisplayRenderer::drawConnectionError()
 
 void DisplayRenderer::drawFetchingError()
 {
+    String firstPart;
+    String secondPart;
+    splitAtTwoThirdsOfSpaces(getStrings().fetchingFailed, firstPart, secondPart);
+
     _display.firstPage();
     _display.setFont(DisplayAssets::robotoRegular11pt());
     do
@@ -106,14 +111,11 @@ void DisplayRenderer::drawFetchingError()
 
         int16_t tbx, tby;
         uint16_t tbw, tbh;
-        String firstPart;
-        String secondPart;
-        splitAtTwoThirdsOfSpaces(getStrings().fetchingFailed, firstPart, secondPart);
         _display.getTextBounds(firstPart, 0, 0, &tbx, &tby, &tbw, &tbh);
         _display.setCursor(400 - (tbw / 2), 368); // 30 px top margin
         _display.print(firstPart);
 
-        _display.getTextBounds(secondPart, 0, 368 + tbh + 30, &tbx, &tby, &tbw, &tbh);
+        _display.getTextBounds(secondPart, 0, 368 + tbh + 25, &tbx, &tby, &tbw, &tbh);
         _display.setCursor(400 - (tbw / 2), tby);
         _display.print(secondPart);
     } while (_display.nextPage());
@@ -121,6 +123,10 @@ void DisplayRenderer::drawFetchingError()
 
 void DisplayRenderer::drawLowBattery()
 {
+    String firstPart;
+    String secondPart;
+    splitAtTwoThirdsOfSpaces(getStrings().lowBattery, firstPart, secondPart);
+
     _display.firstPage();
     _display.setFont(DisplayAssets::robotoRegular11pt());
     do
@@ -137,14 +143,11 @@ void DisplayRenderer::drawLowBattery()
 
         int16_t tbx, tby;
         uint16_t tbw, tbh;
-        String firstPart;
-        String secondPart;
-        splitAtTwoThirdsOfSpaces(getStrings().lowBattery, firstPart, secondPart);
         _display.getTextBounds(firstPart, 0, 0, &tbx, &tby, &tbw, &tbh);
         _display.setCursor(400 - (tbw / 2), 350);
         _display.print(firstPart);
 
-        _display.getTextBounds(secondPart, 0, 350 + tbh + 30, &tbx, &tby, &tbw, &tbh);
+        _display.getTextBounds(secondPart, 0, 350 + tbh + 25, &tbx, &tby, &tbw, &tbh);
         _display.setCursor(400 - (tbw / 2), tby);
         _display.print(secondPart);
     } while (_display.nextPage());
@@ -152,6 +155,10 @@ void DisplayRenderer::drawLowBattery()
 
 void DisplayRenderer::drawFailedTimeFetch()
 {
+    String firstPart;
+    String secondPart;
+    splitAtTwoThirdsOfSpaces(getStrings().failedTimeFetch, firstPart, secondPart);
+
     _display.setFont(DisplayAssets::robotoRegular11pt());
     do
     {
@@ -161,13 +168,10 @@ void DisplayRenderer::drawFailedTimeFetch()
 
         int16_t tbx, tby;
         uint16_t tbw, tbh;
-        String firstPart;
-        String secondPart;
-        splitAtTwoThirdsOfSpaces(getStrings().failedTimeFetch, firstPart, secondPart);
         _display.getTextBounds(firstPart, 0, 0, &tbx, &tby, &tbw, &tbh);
         _display.setCursor(400 - (tbw / 2), 368); // 30 px top margin
         _display.print(firstPart);
-        _display.getTextBounds(secondPart, 0, 368 + tbh + 30, &tbx, &tby, &tbw, &tbh);
+        _display.getTextBounds(secondPart, 0, 368 + tbh + 25, &tbx, &tby, &tbw, &tbh);
         _display.setCursor(400 - (tbw / 2), tby);
         _display.print(secondPart);
     } while (_display.nextPage());
