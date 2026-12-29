@@ -10,8 +10,12 @@
 
 struct Strings
 {
+    const char* english;
+    const char* german;
+    const char* russian;
     const char* wifiFailed;
     const char* fetchingFailed;
+    const char* lowBattery;
     const char* excellent;
     const char* good;
     const char* fair;

@@ -7,9 +7,6 @@
 
 #pragma once
 
-#include <resources/icons/icons.h>
-#include <resources/fonts/fonts.h>
-
 #include "config/displayConfig.h"
 #include "config/layout.h"
 #include "config/pins.h"
@@ -22,10 +19,11 @@ class DisplayRenderer
 {
 public:
     explicit DisplayRenderer();
-    
+
     void drawDemo();
     void drawConnectionError();
     void drawFetchingError();
+    void drawLowBattery();
     void init(const int rotation, const uint16_t textColor);
     void hibernate();
 
@@ -33,5 +31,7 @@ private:
     DisplayConfig::DisplayType _display;
 
     Dithering _dithering;
+    void splitAtTwoThirdsOfSpaces(const String &text, String &firstPart, String &secondPart) const;
+    void fillPolygon(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t x3, int16_t y3, int16_t x4, int16_t y4, uint16_t color);
     void drawFooter(const DeviceInformation &deviceInformation);
 };

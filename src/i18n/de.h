@@ -12,8 +12,13 @@
 
 constexpr Strings German =
     {
+        "Englisch",
+        "Deutsch",
+        "Russisch",
+
         "WLAN-Verbindung fehlgeschlagen",
         "Fehler beim Abrufen der Daten",
+        "Niedriger Batteriestand",
 
         "Ausgezeichnet",
         "Gut",

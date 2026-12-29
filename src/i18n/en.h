@@ -12,8 +12,13 @@
 
 constexpr Strings English =
     {
+        "English",
+        "German",
+        "Russian",
+
         "WiFi Connection failed",
         "Fetching data failed",
+        "Low Battery",
 
         "Excellent",
         "Good",
