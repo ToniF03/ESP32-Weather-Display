@@ -12,6 +12,11 @@
 #include "config/pins.h"
 #include "i18n/i18n.h"
 #include "models/deviceInformation.h"
+#include "models/dailyForecast.h"
+#include "models/quarterHourForecast.h"
+#include "models/currentForecast.h"
+
+#include <resources/fonts/fonts.h>
 
 #include "dithering.h"
 
@@ -25,6 +30,8 @@ public:
     void drawFetchingError();
     void drawLowBattery();
     void drawFailedTimeFetch();
+    void drawDashboard(DailyForecast *dailyForecast, CurrentForecast *currentForecast, QuarterHourForecast *quarterHourlyForecast, DeviceInformation &deviceInformation);
+    void drawDiagram(QuarterHourForecast *quarterHourlyForecast, float minTemperature, float maxTemperature, DeviceInformation &deviceInformation);
     void init(const int rotation, const uint16_t textColor);
     void hibernate();
 

@@ -8,6 +8,7 @@
 #pragma once
 
 #include <Arduino.h>
+#include "time/TimeManager.h"
 
 struct DeviceInformation
 {
@@ -16,4 +17,5 @@ struct DeviceInformation
     String WiFi_Description;
     char time_string[64];
     int weekday = 0;
+    TimeManager timeManager;
 };

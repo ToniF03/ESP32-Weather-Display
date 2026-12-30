@@ -8,8 +8,6 @@
 
 #include "TimeManager.h"
 
-#include <time.h>
-
 bool TimeManager::begin()
 {
     configTzTime(TimeConfig::TimeZone, TimeConfig::Server);
@@ -107,4 +105,40 @@ uint8_t TimeManager::getWeekday() const {
     tm time;
     ::getLocalTime(&time);
     return time.tm_wday;
+}
+
+uint16_t TimeManager::getYear() const {
+    tm time;
+    ::getLocalTime(&time);
+    return time.tm_year + 1900;
+}
+
+uint8_t TimeManager::getMonth() const {
+    tm time;
+    ::getLocalTime(&time);
+    return time.tm_mon + 1;
+}
+
+uint8_t TimeManager::getDay() const {
+    tm time;
+    ::getLocalTime(&time);
+    return time.tm_mday;
+}
+
+uint8_t TimeManager::getHour() const {
+    tm time;
+    ::getLocalTime(&time);
+    return time.tm_hour;
+}
+
+uint8_t TimeManager::getMinute() const {
+    tm time;
+    ::getLocalTime(&time);
+    return time.tm_min;
+}
+
+uint8_t TimeManager::getSecond() const {
+    tm time;
+    ::getLocalTime(&time);
+    return time.tm_sec;
 }
