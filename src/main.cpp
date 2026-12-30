@@ -17,26 +17,6 @@
 #include "models/dailyForecast.h"
 #include "OpenWeatherMap/OpenWeatherMapParser.h"
 
-#define host "pro.openweathermap.org"
-#define SEGMENTS 20
-#define vRef 0.418831844
-
-void failedConnection();
-void failedDataFetch();
-void failedTimeFetch();
-void lowBattery();
-void goDeepSleep();
-void drawDarkGreyLine(int x1, int y1, int x2, int y2);
-void drawDarkGreyLine(int x1, int y1, int x2, int y2);
-void fillGreyRect(int x1, int y1, int x2, int y2);
-char *getWiFidesc(int rssi);
-char *getUVIdesc(float uvi);
-const uint8_t *getForecastBitmap196(int picId, int clouds, float wind_speed, float wind_gust);
-const uint8_t *getForecastBitmap96(int picId, int clouds, float wind_speed, float wind_gust);
-const uint8_t *getWindBitmap32(int wind_deg);
-const uint8_t *getBatBitmap16(float batPercentage);
-const uint8_t *getWiFiBitmap16(int rssi);
-
 DailyForecast *dailyForecast;
 CurrentForecast *currentForecast;
 QuarterHourForecast *quarterHourForecast;
