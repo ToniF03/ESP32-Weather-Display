@@ -416,14 +416,12 @@ void DisplayRenderer::drawDailyForecast(DailyForecast *dailyForecast, DeviceInfo
         _display.drawBitmap(688 - 112 * i, 32, getForecastBitmap96(dailyForecast[i].weatherConditionId, dailyForecast[i].cloudCoverage, dailyForecast[i].windSpeed), 96, 96, GxEPD_WHITE);
         _display.setFont(&Roboto_Regular_8pt8b);
         _display.getTextBounds(String(dailyForecast[i].temperatureMax, 0) + char(176) + "|" + String(dailyForecast[i].temperatureMin, 0) + char(176), 0, 0, &tbx, &tby, &tbw, &tbh);
-        _display.setCursor(736 - 112 * i - (tbw / 3 * 1), 130 + tbh);
+        _display.setCursor(736 - 112 * i - (tbw / 2), 130 + tbh);
         _display.print(String(dailyForecast[i].temperatureMax, 0) + char(176) + "|" + String(dailyForecast[i].temperatureMin, 0) + char(176));
 
         String weekday;
-        int weekday_int = deviceInformation.weekday + 3 - i;
+        int weekday_int = (deviceInformation.weekday + 3 - i) % 7;
 
-        if (weekday_int > 6)
-            weekday_int -= 7;
         weekday = getWeekday(weekday_int);
         weekday = weekday.substring(0, 3);
 
