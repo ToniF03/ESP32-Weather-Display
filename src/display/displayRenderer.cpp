@@ -8,6 +8,38 @@
 #include "displayAssets.h"
 #include "constrainedSpline.h"
 
+namespace
+{
+void smoothSeriesForDisplay(const float *values, float *smoothedValues, const int count)
+{
+    if (count <= 0)
+        return;
+    if (count == 1)
+    {
+        smoothedValues[0] = values[0];
+        return;
+    }
+
+    constexpr int weights[] = {1, 4, 6, 4, 1};
+    smoothedValues[0] = values[0];
+    smoothedValues[count - 1] = values[count - 1];
+    for (int i = 1; i < count - 1; ++i)
+    {
+        float weightedValue = 0.0f;
+        for (int offset = -2; offset <= 2; ++offset)
+        {
+            int sampleIndex = i + offset;
+            if (sampleIndex < 0)
+                sampleIndex = 0;
+            else if (sampleIndex >= count)
+                sampleIndex = count - 1;
+            weightedValue += weights[offset + 2] * values[sampleIndex];
+        }
+        smoothedValues[i] = weightedValue / 16.0f;
+    }
+}
+}
+
 DisplayRenderer::DisplayRenderer()
     : _display(DisplayConfig::DisplayModel(Pins::CS, Pins::DC, Pins::RST, Pins::BSY)),
       _dithering(_display)
@@ -249,57 +281,38 @@ void DisplayRenderer::drawDiagram(QuarterHourForecast *quarterHourlyForecast, fl
     constexpr int sampleCount = 96;
 
     float temperatureX[sampleCount];
-    float temperatureY[sampleCount];
-    float smoothedTemperatureY[sampleCount];
+    float curveY[sampleCount];
+    float smoothedCurveY[sampleCount];
     float splineSlopes[sampleCount];
+    for (int i = 0; i < sampleCount; ++i)
+        temperatureX[i] = chartLeft + static_cast<float>(i) * chartWidth / (sampleCount - 1);
+
+    // Draw POP as a smoothed, dithered area instead of individual bars.
+    for (int i = 0; i < sampleCount; ++i)
+        curveY[i] = 430.0f - quarterHourlyForecast[i].pop * 200.0f;
+    smoothSeriesForDisplay(curveY, smoothedCurveY, sampleCount);
+    ConstrainedSpline::calculateSlopes(temperatureX, smoothedCurveY, sampleCount, splineSlopes);
+
+    for (int16_t x = chartLeft; x < chartRight; ++x)
+    {
+        const int16_t popY = static_cast<int16_t>(ConstrainedSpline::interpolate(temperatureX, smoothedCurveY, splineSlopes, sampleCount, x) + 0.5f);
+        _dithering.fillDitheredRect(x, popY, 1, 430 - popY, 5, GxEPD_BLACK);
+    }
+
     const float temperatureRange = upperBorder - lowerBorder;
     for (int i = 0; i < sampleCount; ++i)
     {
-        temperatureX[i] = chartLeft + static_cast<float>(i) * chartWidth / (sampleCount - 1);
         const float temperaturePosition = (quarterHourlyForecast[i].temp - lowerBorder) / temperatureRange;
-        temperatureY[i] = 430.0f - temperaturePosition * 200.0f;
+        curveY[i] = 430.0f - temperaturePosition * 200.0f;
     }
 
-    constexpr int smoothingWeights[] = {1, 4, 6, 4, 1};
-    smoothedTemperatureY[0] = temperatureY[0];
-    smoothedTemperatureY[sampleCount - 1] = temperatureY[sampleCount - 1];
-    for (int i = 1; i < sampleCount - 1; ++i)
-    {
-        float weightedTemperature = 0.0f;
-        for (int offset = -2; offset <= 2; ++offset)
-        {
-            int sampleIndex = i + offset;
-            if (sampleIndex < 0)
-                sampleIndex = 0;
-            else if (sampleIndex >= sampleCount)
-                sampleIndex = sampleCount - 1;
-            weightedTemperature += smoothingWeights[offset + 2] * temperatureY[sampleIndex];
-        }
-        smoothedTemperatureY[i] = weightedTemperature / 16.0f;
-    }
+    smoothSeriesForDisplay(curveY, smoothedCurveY, sampleCount);
+    ConstrainedSpline::calculateSlopes(temperatureX, smoothedCurveY, sampleCount, splineSlopes);
 
-    ConstrainedSpline::calculateSlopes(temperatureX, smoothedTemperatureY, sampleCount, splineSlopes);
-
-    // Build the precipitation probability diagram
-    for (int i = 0; i < 96; i++)
-    {
-        // Left: 389, Top: 230, Right: 765, Bottom: 430
-        // Width: 376, Height: 200
-        // Steps: 96
-        // Width per step: 376 / 96 = 3.91666666667
-        float pop = quarterHourlyForecast[i].pop;
-        pop = 1 - pop;
-        const int16_t x = chartLeft + i * chartWidth / sampleCount;
-        const int16_t xEnd = chartLeft + (i + 1) * chartWidth / sampleCount;
-        const int16_t barWidth = xEnd - x;
-        int16_t y = 230 + pop * 200;
-        _dithering.fillDitheredRect(x, y, barWidth, 430 - y, 5, GxEPD_BLACK);
-    }
-
-    int16_t previousY = static_cast<int16_t>(ConstrainedSpline::interpolate(temperatureX, smoothedTemperatureY, splineSlopes, sampleCount, chartLeft) + 0.5f);
+    int16_t previousY = static_cast<int16_t>(ConstrainedSpline::interpolate(temperatureX, smoothedCurveY, splineSlopes, sampleCount, chartLeft) + 0.5f);
     for (int16_t x = chartLeft + 1; x <= chartRight; ++x)
     {
-        const int16_t currentY = static_cast<int16_t>(ConstrainedSpline::interpolate(temperatureX, smoothedTemperatureY, splineSlopes, sampleCount, x) + 0.5f);
+        const int16_t currentY = static_cast<int16_t>(ConstrainedSpline::interpolate(temperatureX, smoothedCurveY, splineSlopes, sampleCount, x) + 0.5f);
         _display.drawLine(x - 1, previousY - 1, x, currentY - 1, GxEPD_RED);
         _display.drawLine(x - 1, previousY, x, currentY, GxEPD_RED);
         _display.drawLine(x - 1, previousY + 1, x, currentY + 1, GxEPD_RED);
