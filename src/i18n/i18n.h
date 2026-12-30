@@ -27,3 +27,26 @@ inline const Strings& getStrings()
             return English;
     }
 }
+
+inline const char* getWeekday(int weekday)
+{
+    switch (weekday)
+    {
+        case 0:
+            return getStrings().sunday;
+        case 1:
+            return getStrings().monday;
+        case 2:
+            return getStrings().tuesday;
+        case 3:
+            return getStrings().wednesday;
+        case 4:
+            return getStrings().thursday;
+        case 5:
+            return getStrings().friday;
+        case 6:
+            return getStrings().saturday;
+        default:
+            return getStrings().sunday; // Default to Sunday if invalid
+    }
+}
