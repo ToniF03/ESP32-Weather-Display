@@ -6,6 +6,7 @@
  */
 #include "displayRenderer.h"
 #include "displayAssets.h"
+#include "constrainedSpline.h"
 
 DisplayRenderer::DisplayRenderer()
     : _display(DisplayConfig::DisplayModel(Pins::CS, Pins::DC, Pins::RST, Pins::BSY)),
@@ -178,10 +179,157 @@ void DisplayRenderer::drawFailedTimeFetch()
     } while (_display.nextPage());
 }
 
+void DisplayRenderer::drawDashboard(DailyForecast *dailyForecast, CurrentForecast *currentForecast, QuarterHourForecast *quarterHourlyForecast, DeviceInformation &deviceInformation)
+{
+    float minTemperature, maxTemperature;
+    minTemperature = currentForecast[0].temp;
+    maxTemperature = currentForecast[0].temp;
+    for (int i = 1; i < 96; i++)
+    {
+        if (quarterHourlyForecast[i].temp < minTemperature)
+            minTemperature = quarterHourlyForecast[i].temp;
+        if (quarterHourlyForecast[i].temp > maxTemperature)
+            maxTemperature = quarterHourlyForecast[i].temp;
+    }
+    _display.firstPage();
+    do
+    {
+        _display.fillScreen(GxEPD_WHITE);
+        drawDiagram(quarterHourlyForecast, minTemperature, maxTemperature, deviceInformation);
+        drawFooter(deviceInformation);
+    } while (_display.nextPage());
+}
+
+void DisplayRenderer::drawDiagram(QuarterHourForecast *quarterHourlyForecast, float minTemperature, float maxTemperature, DeviceInformation &deviceInformation)
+{
+    _display.drawLine(389, 430, 389, 433, GxEPD_BLACK);
+    _display.drawLine(389, 430, 765, 430, GxEPD_BLACK);
+    _display.setFont(&Roboto_Regular_6pt8b);
+
+    float passedHour = floor(deviceInformation.timeManager.getMinute() / 15.0);
+    passedHour /= 4.0;
+    passedHour = 1 - passedHour;
+    int16_t tbx, tby;
+    uint16_t tbw, tbh;
+
+    // Build vertical grid lines and labels for the diagram
+    for (int i = 0; i < 9; i++)
+    {
+        int16_t tbx, tby;
+        uint16_t tbw, tbh;
+
+        _display.drawLine(389, 430, 389 + 47 * passedHour, 430, GxEPD_BLACK);
+        _display.drawLine(389 + 47 * passedHour + 329 / 7 * i, 430, 389 + 47 * passedHour + 329 / 7 * i, 433, GxEPD_BLACK);
+        int hour = deviceInformation.timeManager.getHour();
+        if (i > 0)
+            hour = hour + (i >= 1 ? 1 : 0) + (i - 1) * 3;
+        hour = hour >= 24 ? hour - 24 : hour;
+
+        _display.getTextBounds(String(hour), 0, 0, &tbx, &tby, &tbw, &tbh);
+        if (passedHour == .25 && i == 1)
+            _display.setCursor(389 + (i == 0 ? 0 : 47 * passedHour) + 329 / 7 * (i - 1 < 0 ? 0 : i - 1) - tbw / 5, 436 + tbh);
+        else
+            _display.setCursor(389 + (i == 0 ? 0 : 47 * passedHour) + 329 / 7 * (i - 1 < 0 ? 0 : i - 1) - tbw / 2, 436 + tbh);
+        _display.setCursor(389 + (i == 0 ? 0 : 47 * passedHour) + 329 / 7 * (i - 1 < 0 ? 0 : i - 1) - tbw / 2, 436 + tbh);
+        _display.print(String(hour));
+    }
+
+    float lowerBorder = floor(minTemperature / 0.5f) * 0.5f;
+    float upperBorder = ceil(maxTemperature / 0.5f) * 0.5f;
+    if (upperBorder <= lowerBorder)
+    {
+        lowerBorder -= 0.25f;
+        upperBorder += 0.25f;
+    }
+    float diagramStep = (upperBorder - lowerBorder) / 6.0;
+
+    constexpr int16_t chartLeft = 389;
+    constexpr int16_t chartRight = 765;
+    constexpr int16_t chartWidth = chartRight - chartLeft;
+    constexpr int sampleCount = 96;
+
+    float temperatureX[sampleCount];
+    float temperatureY[sampleCount];
+    float smoothedTemperatureY[sampleCount];
+    float splineSlopes[sampleCount];
+    const float temperatureRange = upperBorder - lowerBorder;
+    for (int i = 0; i < sampleCount; ++i)
+    {
+        temperatureX[i] = chartLeft + static_cast<float>(i) * chartWidth / (sampleCount - 1);
+        const float temperaturePosition = (quarterHourlyForecast[i].temp - lowerBorder) / temperatureRange;
+        temperatureY[i] = 430.0f - temperaturePosition * 200.0f;
+    }
+
+    constexpr int smoothingWeights[] = {1, 4, 6, 4, 1};
+    smoothedTemperatureY[0] = temperatureY[0];
+    smoothedTemperatureY[sampleCount - 1] = temperatureY[sampleCount - 1];
+    for (int i = 1; i < sampleCount - 1; ++i)
+    {
+        float weightedTemperature = 0.0f;
+        for (int offset = -2; offset <= 2; ++offset)
+        {
+            int sampleIndex = i + offset;
+            if (sampleIndex < 0)
+                sampleIndex = 0;
+            else if (sampleIndex >= sampleCount)
+                sampleIndex = sampleCount - 1;
+            weightedTemperature += smoothingWeights[offset + 2] * temperatureY[sampleIndex];
+        }
+        smoothedTemperatureY[i] = weightedTemperature / 16.0f;
+    }
+
+    ConstrainedSpline::calculateSlopes(temperatureX, smoothedTemperatureY, sampleCount, splineSlopes);
+
+    // Build the precipitation probability diagram
+    for (int i = 0; i < 96; i++)
+    {
+        // Left: 389, Top: 230, Right: 765, Bottom: 430
+        // Width: 376, Height: 200
+        // Steps: 96
+        // Width per step: 376 / 96 = 3.91666666667
+        float pop = quarterHourlyForecast[i].pop;
+        pop = 1 - pop;
+        const int16_t x = chartLeft + i * chartWidth / sampleCount;
+        const int16_t xEnd = chartLeft + (i + 1) * chartWidth / sampleCount;
+        const int16_t barWidth = xEnd - x;
+        int16_t y = 230 + pop * 200;
+        _dithering.fillDitheredRect(x, y, barWidth, 430 - y, 5, GxEPD_BLACK);
+    }
+
+    int16_t previousY = static_cast<int16_t>(ConstrainedSpline::interpolate(temperatureX, smoothedTemperatureY, splineSlopes, sampleCount, chartLeft) + 0.5f);
+    for (int16_t x = chartLeft + 1; x <= chartRight; ++x)
+    {
+        const int16_t currentY = static_cast<int16_t>(ConstrainedSpline::interpolate(temperatureX, smoothedTemperatureY, splineSlopes, sampleCount, x) + 0.5f);
+        _display.drawLine(x - 1, previousY - 1, x, currentY - 1, GxEPD_RED);
+        _display.drawLine(x - 1, previousY, x, currentY, GxEPD_RED);
+        _display.drawLine(x - 1, previousY + 1, x, currentY + 1, GxEPD_RED);
+        previousY = currentY;
+    }
+
+    // Build horizontal grid lines and labels for the diagram
+    for (int i = 0; i <= 5; i++)
+    {
+        const int16_t lineY = 430 - 40 * i;
+        if (i > 0)
+            _dithering.drawDitheredLine(387, lineY, 765, lineY, 10, GxEPD_BLACK);
+
+        const String label = String(i * 20) + "%";
+        _display.getTextBounds(label, 0, 0, &tbx, &tby, &tbw, &tbh);
+        _display.setCursor(DisplayConfig::Width - tbw - 2, lineY - tby - tbh / 2);
+        _display.print(label);
+
+        _display.getTextBounds(String(minTemperature + diagramStep * (i - 1), 1) + char(176), 770, 430 - 40 * i, &tbx, &tby, &tbw, &tbh);
+        _display.setCursor(378 - tbw, tby + tbh / 3 * 4);
+        _display.print(String(minTemperature + diagramStep * (i - 1), 1) + char(176));
+    }
+}
+
 void DisplayRenderer::drawFooter(const DeviceInformation &deviceInformation)
 {
     int16_t tbx, tby;
     uint16_t tbw, tbh;
+
+    _display.setFont(&Roboto_Regular_6pt8b);
 
     // Display current date and time in footer
     _display.getTextBounds(deviceInformation.time_string, 0, 0, &tbx, &tby, &tbw, &tbh);
@@ -189,7 +337,7 @@ void DisplayRenderer::drawFooter(const DeviceInformation &deviceInformation)
     _display.print(deviceInformation.time_string);
 
     _display.fillRect(770 - tbw, 464, 16, 16, GxEPD_BLACK);
-    _display.drawBitmap(770 - tbw, 464, DisplayAssets::time16x16(), 16, 16, GxEPD_WHITE);
+    _display.drawBitmap(770 - tbw, 464, DisplayAssets::wiTime16x16(), 16, 16, GxEPD_WHITE);
 
     // Display WiFi signal strength with appropriate icon
     _display.getTextBounds(String(deviceInformation.WiFi_Description) + " (" + deviceInformation.WiFi_Strength + " dbm)", 770 - tbw, DisplayConfig::Height, &tbx, &tby, &tbw, &tbh);
@@ -198,7 +346,7 @@ void DisplayRenderer::drawFooter(const DeviceInformation &deviceInformation)
     _display.fillRect(tbx - 31 - tbw, 464, 16, 16, GxEPD_BLACK);
 
     if (deviceInformation.WiFi_Description == getStrings().excellent)
-        _display.drawBitmap(tbx - 31 - tbw, 464, DisplayAssets::wifi16x16(), 16, 16, GxEPD_WHITE);
+        _display.drawBitmap(tbx - 31 - tbw, 464, DisplayAssets::wifi16x16(), 16, 16, GxEPD_WHITE, GxEPD_BLACK);
     else if (deviceInformation.WiFi_Description == getStrings().good)
         _display.drawBitmap(tbx - 31 - tbw, 464, DisplayAssets::wifi3Bar16x16(), 16, 16, GxEPD_WHITE);
     else if (deviceInformation.WiFi_Description == getStrings().fair)
