@@ -46,9 +46,8 @@ OpenWeatherMapParser owmParser(
     OPENWEATHERMAP_KEY,
     Settings::Latitude,
     Settings::Longitude,
-    Settings::units == Units::Metric ? "metric" : "imperial",
-    Settings::language == Language::German ? "de" : Settings::language == Language::Russian ? "ru"
-                                                                                            : "en");
+    Settings::Unit(),
+    Settings::LanguageCode());
 WiFiManager wifimg;
 
 /**

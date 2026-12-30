@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include <Arduino.h>
+
 enum class Language
 {
     English,
@@ -26,5 +28,8 @@ public:
     static Language language;
     static char Longitude[12];
     static char Latitude[12];
-    static Units units;
+    static String LanguageCode();
+    static String Unit();
+private:
+    static Units _units;
 };
