@@ -72,6 +72,8 @@ void goDeepSleep()
 void setup()
 {
   Serial.begin(115200);
+  Serial.println();
+  Serial.flush();
   delay(10);
 
   renderer.init(0, GxEPD_BLACK);
@@ -82,7 +84,6 @@ void setup()
     renderer.drawConnectionError();
     goDeepSleep();
   }
-  Serial.println("[✓] WiFi connected successfully: " + String(wifimg.getWiFidesc()) + " (" + String(wifimg.RSSI()) + " dBm)");
 
   deviceInformation.WiFi_Strength = wifimg.RSSI();
   deviceInformation.WiFi_Description = wifimg.getWiFidesc();

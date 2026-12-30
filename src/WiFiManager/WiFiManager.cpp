@@ -78,16 +78,26 @@ bool WiFiManager::init(const char *SSID, const char *PASSWORD)
 
     Timer timer;
     timer.begin();
+    uint32_t progressLength = 0;
 
     while (WiFi.status() != WL_CONNECTED)
     {
         Serial.print(".");
+        progressLength++;
         delay(200);
 
         if (timer.elapsed() >= NetworkConfig::Timeout)
         {
             return false;
         }
+    }
+
+    const String connectedMessage = "[✓] WiFi connected successfully: " + String(getWiFidesc()) + " (" + String(RSSI()) + " dBm)";
+    Serial.print('\r');
+    Serial.print(connectedMessage);
+    for (uint32_t i = connectedMessage.length(); i < progressLength; i++)
+    {
+        Serial.print(' ');
     }
     Serial.println();
 
