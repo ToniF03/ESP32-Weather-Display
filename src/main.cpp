@@ -130,10 +130,17 @@ void setup()
   }
   Serial.println("[✓] Successfully fetched quarter-hourly forecast data from OpenWeatherMap API");
 
+  Serial.print("[*] Rendering dashboard on display\r");
   renderer.drawDashboard(dailyForecast, currentForecast, quarterHourForecast, deviceInformation);
+  Serial.println("[✓] Dashboard rendered successfully");
+
+  goDeepSleep();
 }
 
+/**
+ * Loop function - runs repeatedly after setup
+ * In this application, it is not used since the device enters deep sleep after setup
+ */
 void loop()
 {
-  goDeepSleep();
 }
