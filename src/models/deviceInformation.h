@@ -8,6 +8,7 @@
 #pragma once
 
 #include <Arduino.h>
+#include "settings/Settings.h"
 #include "time/TimeManager.h"
 
 struct DeviceInformation
@@ -18,4 +19,5 @@ struct DeviceInformation
     char time_string[64];
     int weekday = 0;
     TimeManager timeManager;
+    Settings *settings;
 };

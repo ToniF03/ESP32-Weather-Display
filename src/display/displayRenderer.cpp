@@ -280,6 +280,7 @@ void DisplayRenderer::drawDashboard(DailyForecast *dailyForecast, CurrentForecas
     {
         _display.fillScreen(GxEPD_WHITE);
         drawDailyForecast(dailyForecast, deviceInformation);
+        drawCurrentWeather(currentForecast, deviceInformation);
         drawDiagram(quarterHourlyForecast, minTemperature, maxTemperature, deviceInformation);
         drawFooter(deviceInformation);
     } while (_display.nextPage());
@@ -432,6 +433,52 @@ void DisplayRenderer::drawDailyForecast(DailyForecast *dailyForecast, DeviceInfo
 }
 
 /**
+ * Draws the current weather section of the display, which includes the current temperature, weather icon, and additional weather information.
+ * The current weather section is drawn in the upper-left corner of the display and is updated with the latest weather data.
+ * @param currentForecast Pointer to a CurrentForecast structure containing the current weather data, including temperature
+ * @param deviceInformation Reference to a DeviceInformation structure containing device information, including the current date and time, WiFi signal strength, and description.
+ */
+void DisplayRenderer::drawCurrentWeather(CurrentForecast *currentForecast, DeviceInformation &deviceInformation)
+{
+    int16_t tbx, tby;
+    uint16_t tbw, tbh;
+
+    // Draw current weather icon
+    _display.fillRect(5, 5, 196, 196, GxEPD_BLACK);
+    _display.drawBitmap(5, 5, getForecastBitmap196(currentForecast->weatherConditionId, currentForecast->clouds, currentForecast->wind_speed), 196, 196, GxEPD_WHITE);
+
+    // Draw current temperature and feels-like text to the right of the weather icon
+    constexpr int16_t temperatureLeft = 196;
+    constexpr int16_t temperatureTop = 40;
+
+    _display.setFont(&Roboto_Regular_48pt8b_temperature);
+
+    String tempString = String(currentForecast->temp, 0);
+    tempString.trim();
+    _display.getTextBounds(tempString, 196, 0, &tbx, &tby, &tbw, &tbh);
+    _display.setCursor(temperatureLeft - (tbx - temperatureLeft), temperatureTop - tby);
+    _display.print(tempString);
+
+    uint16_t nl = temperatureLeft + tbw, ntb = temperatureTop + tbh;
+    _display.setFont(&Roboto_Regular_20pt8b);
+    String unitSign;
+    if (deviceInformation.settings->Unit() == "metric")
+        unitSign = "C";
+    else if (deviceInformation.settings->Unit() == "imperial")
+        unitSign = "F";
+    tempString = String(char(176)) + unitSign;
+    _display.getTextBounds(tempString, 0, 0, &tbx, &tby, &tbw, &tbh);
+    _display.setCursor(nl - tbx + 5, temperatureTop - tby);
+    _display.print(tempString);
+
+    _display.setFont(&Roboto_Regular_10pt8b);
+    String feelsLikeString = "Feels like " + String(currentForecast->feelsLike, 0) + char(176) + unitSign;
+    _display.getTextBounds(feelsLikeString, 0, 0, &tbx, &tby, &tbw, &tbh);
+    _display.setCursor(temperatureLeft - tbx, ntb - tby + 5);
+    _display.print(feelsLikeString);
+}
+
+/**
  * Draws the footer section of the display, which includes the current date and time, as well as the WiFi signal strength and description.
  * The footer is drawn at the bottom of the display and is updated with the latest device information.
  * @param deviceInformation Reference to a DeviceInformation structure containing device information, including the current date and time, WiFi signal strength, and description.
@@ -502,127 +549,462 @@ void DisplayRenderer::hibernate()
  * @param wind_speed The wind speed in m/s.
  * @return A pointer to the appropriate weather icon bitmap.
  */
-const uint8_t *DisplayRenderer::getForecastBitmap96(int id, float clouds, float wind_speed) {
-  // always using the day icon for weather forecast
-  // bool day = current.weather.icon.endsWith("d");
-  bool cloudy = clouds > 60.25;    // partly cloudy / partly sunny
-  bool windy = (wind_speed >= 32.2); // m/s
+const uint8_t *DisplayRenderer::getForecastBitmap96(int id, float clouds, float wind_speed)
+{
+    // always using the day icon for weather forecast
+    // bool day = current.weather.icon.endsWith("d");
+    bool cloudy = clouds > 60.25;      // partly cloudy / partly sunny
+    bool windy = (wind_speed >= 32.2); // m/s
 
-  switch (id) {
+    switch (id)
+    {
     // Group 2xx: Thunderstorm
-    case 200:  // Thunderstorm  thunderstorm with light rain     11d
-    case 201:  // Thunderstorm  thunderstorm with rain           11d
-    case 202:  // Thunderstorm  thunderstorm with heavy rain     11d
-    case 210:  // Thunderstorm  light thunderstorm               11d
-    case 211:  // Thunderstorm  thunderstorm                     11d
-    case 212:  // Thunderstorm  heavy thunderstorm               11d
-    case 221:  // Thunderstorm  ragged thunderstorm              11d
-      if (!cloudy) { return wi_day_thunderstorm_96x96; }
-      return wi_thunderstorm_96x96;
-    case 230:  // Thunderstorm  thunderstorm with light drizzle  11d
-    case 231:  // Thunderstorm  thunderstorm with drizzle        11d
-    case 232:  // Thunderstorm  thunderstorm with heavy drizzle  11d
-      if (!cloudy) { return wi_day_storm_showers_96x96; }
-      return wi_storm_showers_96x96;
+    case 200: // Thunderstorm  thunderstorm with light rain     11d
+    case 201: // Thunderstorm  thunderstorm with rain           11d
+    case 202: // Thunderstorm  thunderstorm with heavy rain     11d
+    case 210: // Thunderstorm  light thunderstorm               11d
+    case 211: // Thunderstorm  thunderstorm                     11d
+    case 212: // Thunderstorm  heavy thunderstorm               11d
+    case 221: // Thunderstorm  ragged thunderstorm              11d
+        if (!cloudy)
+        {
+            return wi_day_thunderstorm_96x96;
+        }
+        return wi_thunderstorm_96x96;
+    case 230: // Thunderstorm  thunderstorm with light drizzle  11d
+    case 231: // Thunderstorm  thunderstorm with drizzle        11d
+    case 232: // Thunderstorm  thunderstorm with heavy drizzle  11d
+        if (!cloudy)
+        {
+            return wi_day_storm_showers_96x96;
+        }
+        return wi_storm_showers_96x96;
     // Group 3xx: Drizzle
-    case 300:  // Drizzle       light intensity drizzle          09d
-    case 301:  // Drizzle       drizzle                          09d
-    case 302:  // Drizzle       heavy intensity drizzle          09d
-    case 310:  // Drizzle       light intensity drizzle rain     09d
-    case 311:  // Drizzle       drizzle rain                     09d
-    case 312:  // Drizzle       heavy intensity drizzle rain     09d
-    case 313:  // Drizzle       shower rain and drizzle          09d
-    case 314:  // Drizzle       heavy shower rain and drizzle    09d
-    case 321:  // Drizzle       shower drizzle                   09d
-      if (!cloudy) { return wi_day_showers_96x96; }
-      return wi_showers_96x96;
+    case 300: // Drizzle       light intensity drizzle          09d
+    case 301: // Drizzle       drizzle                          09d
+    case 302: // Drizzle       heavy intensity drizzle          09d
+    case 310: // Drizzle       light intensity drizzle rain     09d
+    case 311: // Drizzle       drizzle rain                     09d
+    case 312: // Drizzle       heavy intensity drizzle rain     09d
+    case 313: // Drizzle       shower rain and drizzle          09d
+    case 314: // Drizzle       heavy shower rain and drizzle    09d
+    case 321: // Drizzle       shower drizzle                   09d
+        if (!cloudy)
+        {
+            return wi_day_showers_96x96;
+        }
+        return wi_showers_96x96;
     // Group 5xx: Rain
-    case 500:  // Rain          light rain                       10d
-    case 501:  // Rain          moderate rain                    10d
-    case 502:  // Rain          heavy intensity rain             10d
-    case 503:  // Rain          very heavy rain                  10d
-    case 504:  // Rain          extreme rain                     10d
-      if (!cloudy && windy) { return wi_day_rain_wind_96x96; }
-      if (!cloudy) { return wi_day_rain_96x96; }
-      if (windy) { return wi_rain_wind_96x96; }
-      return wi_rain_96x96;
-    case 511:  // Rain          freezing rain                    13d
-      if (!cloudy) { return wi_day_rain_mix_96x96; }
-      return wi_rain_mix_96x96;
-    case 520:  // Rain          light intensity shower rain      09d
-    case 521:  // Rain          shower rain                      09d
-    case 522:  // Rain          heavy intensity shower rain      09d
-    case 531:  // Rain          ragged shower rain               09d
-      if (!cloudy) { return wi_day_showers_96x96; }
-      return wi_showers_96x96;
+    case 500: // Rain          light rain                       10d
+    case 501: // Rain          moderate rain                    10d
+    case 502: // Rain          heavy intensity rain             10d
+    case 503: // Rain          very heavy rain                  10d
+    case 504: // Rain          extreme rain                     10d
+        if (!cloudy && windy)
+        {
+            return wi_day_rain_wind_96x96;
+        }
+        if (!cloudy)
+        {
+            return wi_day_rain_96x96;
+        }
+        if (windy)
+        {
+            return wi_rain_wind_96x96;
+        }
+        return wi_rain_96x96;
+    case 511: // Rain          freezing rain                    13d
+        if (!cloudy)
+        {
+            return wi_day_rain_mix_96x96;
+        }
+        return wi_rain_mix_96x96;
+    case 520: // Rain          light intensity shower rain      09d
+    case 521: // Rain          shower rain                      09d
+    case 522: // Rain          heavy intensity shower rain      09d
+    case 531: // Rain          ragged shower rain               09d
+        if (!cloudy)
+        {
+            return wi_day_showers_96x96;
+        }
+        return wi_showers_96x96;
     // Group 6xx: Snow
-    case 600:  // Snow          light snow                       13d
-    case 601:  // Snow          Snow                             13d
-    case 602:  // Snow          Heavy snow                       13d
-      if (!cloudy && windy) { return wi_day_snow_wind_96x96; }
-      if (!cloudy) { return wi_day_snow_96x96; }
-      if (windy) { return wi_snow_wind_96x96; }
-      return wi_snow_96x96;
-    case 611:  // Snow          Sleet                            13d
-    case 612:  // Snow          Light shower sleet               13d
-    case 613:  // Snow          Shower sleet                     13d
-      if (!cloudy) { return wi_day_sleet_96x96; }
-      return wi_sleet_96x96;
-    case 615:  // Snow          Light rain and snow              13d
-    case 616:  // Snow          Rain and snow                    13d
-    case 620:  // Snow          Light shower snow                13d
-    case 621:  // Snow          Shower snow                      13d
-    case 622:  // Snow          Heavy shower snow                13d
-      if (!cloudy) { return wi_day_rain_mix_96x96; }
-      return wi_rain_mix_96x96;
+    case 600: // Snow          light snow                       13d
+    case 601: // Snow          Snow                             13d
+    case 602: // Snow          Heavy snow                       13d
+        if (!cloudy && windy)
+        {
+            return wi_day_snow_wind_96x96;
+        }
+        if (!cloudy)
+        {
+            return wi_day_snow_96x96;
+        }
+        if (windy)
+        {
+            return wi_snow_wind_96x96;
+        }
+        return wi_snow_96x96;
+    case 611: // Snow          Sleet                            13d
+    case 612: // Snow          Light shower sleet               13d
+    case 613: // Snow          Shower sleet                     13d
+        if (!cloudy)
+        {
+            return wi_day_sleet_96x96;
+        }
+        return wi_sleet_96x96;
+    case 615: // Snow          Light rain and snow              13d
+    case 616: // Snow          Rain and snow                    13d
+    case 620: // Snow          Light shower snow                13d
+    case 621: // Snow          Shower snow                      13d
+    case 622: // Snow          Heavy shower snow                13d
+        if (!cloudy)
+        {
+            return wi_day_rain_mix_96x96;
+        }
+        return wi_rain_mix_96x96;
     // Group 7xx: Atmosphere
-    case 701:  // Mist          mist                             50d
-      if (!cloudy) { return wi_day_fog_96x96; }
-      return wi_fog_96x96;
-    case 711:  // Smoke         Smoke                            50d
-      return wi_smoke_96x96;
-    case 721:  // Haze          Haze                             50d
-      return wi_day_haze_96x96;
-      if (!cloudy) { return wi_day_haze_96x96; }
-      return wi_dust_96x96;
-    case 731:  // Dust          sand/dust whirls                 50d
-      return wi_sandstorm_96x96;
-    case 741:  // Fog           fog                              50d
-      if (!cloudy) { return wi_day_fog_96x96; }
-      return wi_fog_96x96;
-    case 751:  // Sand          sand                             50d
-      return wi_sandstorm_96x96;
-    case 761:  // Dust          dust                             50d
-      return wi_dust_96x96;
-    case 762:  // Ash           volcanic ash                     50d
-      return wi_volcano_96x96;
-    case 771:  // Squall        squalls                          50d
-      return wi_cloudy_gusts_96x96;
-    case 781:  // Tornado       tornado                          50d
-      return wi_tornado_96x96;
+    case 701: // Mist          mist                             50d
+        if (!cloudy)
+        {
+            return wi_day_fog_96x96;
+        }
+        return wi_fog_96x96;
+    case 711: // Smoke         Smoke                            50d
+        return wi_smoke_96x96;
+    case 721: // Haze          Haze                             50d
+        return wi_day_haze_96x96;
+        if (!cloudy)
+        {
+            return wi_day_haze_96x96;
+        }
+        return wi_dust_96x96;
+    case 731: // Dust          sand/dust whirls                 50d
+        return wi_sandstorm_96x96;
+    case 741: // Fog           fog                              50d
+        if (!cloudy)
+        {
+            return wi_day_fog_96x96;
+        }
+        return wi_fog_96x96;
+    case 751: // Sand          sand                             50d
+        return wi_sandstorm_96x96;
+    case 761: // Dust          dust                             50d
+        return wi_dust_96x96;
+    case 762: // Ash           volcanic ash                     50d
+        return wi_volcano_96x96;
+    case 771: // Squall        squalls                          50d
+        return wi_cloudy_gusts_96x96;
+    case 781: // Tornado       tornado                          50d
+        return wi_tornado_96x96;
     // Group 800: Clear
-    case 800:  // Clear         clear sky                        01d 01n
-      if (windy) { return wi_strong_wind_96x96; }
-      return wi_day_sunny_96x96;
+    case 800: // Clear         clear sky                        01d 01n
+        if (windy)
+        {
+            return wi_strong_wind_96x96;
+        }
+        return wi_day_sunny_96x96;
     // Group 80x: Clouds
-    case 801:  // Clouds        few clouds: 11-25%               02d 02n
-      if (windy) { return wi_day_cloudy_gusts_96x96; }
-      return wi_day_sunny_overcast_96x96;
-    case 802:  // Clouds        scattered clouds: 25-50%         03d 03n
-    case 803:  // Clouds        broken clouds: 51-84%            04d 04n
-      if (windy) { return wi_day_cloudy_gusts_96x96; }
-      return wi_day_cloudy_96x96;
-    case 804:  // Clouds        overcast clouds: 85-100%         04d 04n
-      if (windy) { return wi_cloudy_gusts_96x96; }
-      return wi_cloudy_96x96;
+    case 801: // Clouds        few clouds: 11-25%               02d 02n
+        if (windy)
+        {
+            return wi_day_cloudy_gusts_96x96;
+        }
+        return wi_day_sunny_overcast_96x96;
+    case 802: // Clouds        scattered clouds: 25-50%         03d 03n
+    case 803: // Clouds        broken clouds: 51-84%            04d 04n
+        if (windy)
+        {
+            return wi_day_cloudy_gusts_96x96;
+        }
+        return wi_day_cloudy_96x96;
+    case 804: // Clouds        overcast clouds: 85-100%         04d 04n
+        if (windy)
+        {
+            return wi_cloudy_gusts_96x96;
+        }
+        return wi_cloudy_96x96;
     default:
-      // OpenWeatherMap maybe this is a new icon in one of the existing groups
-      if (id >= 200 && id < 300) { return wi_thunderstorm_96x96; }
-      if (id >= 300 && id < 400) { return wi_showers_96x96; }
-      if (id >= 500 && id < 600) { return wi_rain_96x96; }
-      if (id >= 600 && id < 700) { return wi_snow_96x96; }
-      if (id >= 700 && id < 800) { return wi_fog_96x96; }
-      if (id >= 800 && id < 900) { return wi_cloudy_96x96; }
-      return wi_na_96x96;
-  }
+        // OpenWeatherMap maybe this is a new icon in one of the existing groups
+        if (id >= 200 && id < 300)
+        {
+            return wi_thunderstorm_96x96;
+        }
+        if (id >= 300 && id < 400)
+        {
+            return wi_showers_96x96;
+        }
+        if (id >= 500 && id < 600)
+        {
+            return wi_rain_96x96;
+        }
+        if (id >= 600 && id < 700)
+        {
+            return wi_snow_96x96;
+        }
+        if (id >= 700 && id < 800)
+        {
+            return wi_fog_96x96;
+        }
+        if (id >= 800 && id < 900)
+        {
+            return wi_cloudy_96x96;
+        }
+        return wi_na_96x96;
+    }
+}
+
+/**
+ * Returns the appropriate weather icon bitmap based on the provided weather condition ID, cloud coverage, and wind speed.
+ * The function selects the icon based on the weather condition ID and additional parameters to determine if it's cloudy or windy.
+ * @param id The weather condition ID (e.g., 200 for Thunderstorm, 500 for Rain, etc.).
+ * @param clouds The cloud coverage percentage (0-100).
+ * @param wind_speed The wind speed in m/s.
+ * @return A pointer to the appropriate weather icon bitmap.
+ */
+const uint8_t *DisplayRenderer::getForecastBitmap196(int id, float clouds, float wind_speed)
+{
+    // always using the day icon for weather forecast
+    // bool day = current.weather.icon.endsWith("d");
+    bool cloudy = clouds > 60.25;      // partly cloudy / partly sunny
+    bool windy = (wind_speed >= 32.2); // m/s
+
+    switch (id)
+    {
+    // Group 2xx: Thunderstorm
+    case 200: // Thunderstorm  thunderstorm with light rain     11d
+    case 201: // Thunderstorm  thunderstorm with rain           11d
+    case 202: // Thunderstorm  thunderstorm with heavy rain     11d
+    case 210: // Thunderstorm  light thunderstorm               11d
+    case 211: // Thunderstorm  thunderstorm                     11d
+    case 212: // Thunderstorm  heavy thunderstorm               11d
+    case 221: // Thunderstorm  ragged thunderstorm              11d
+        if (!cloudy)
+        {
+            return wi_day_thunderstorm_196x196;
+        }
+        return wi_thunderstorm_196x196;
+    case 230: // Thunderstorm  thunderstorm with light drizzle  11d
+    case 231: // Thunderstorm  thunderstorm with drizzle        11d
+    case 232: // Thunderstorm  thunderstorm with heavy drizzle  11d
+        if (!cloudy)
+        {
+            return wi_day_storm_showers_196x196;
+        }
+        return wi_storm_showers_196x196;
+    // Group 3xx: Drizzle
+    case 300: // Drizzle       light intensity drizzle          09d
+    case 301: // Drizzle       drizzle                          09d
+    case 302: // Drizzle       heavy intensity drizzle          09d
+    case 310: // Drizzle       light intensity drizzle rain     09d
+    case 311: // Drizzle       drizzle rain                     09d
+    case 312: // Drizzle       heavy intensity drizzle rain     09d
+    case 313: // Drizzle       shower rain and drizzle          09d
+    case 314: // Drizzle       heavy shower rain and drizzle    09d
+    case 321: // Drizzle       shower drizzle                   09d
+        if (!cloudy)
+        {
+            return wi_day_showers_196x196;
+        }
+        return wi_showers_196x196;
+    // Group 5xx: Rain
+    case 500: // Rain          light rain                       10d
+    case 501: // Rain          moderate rain                    10d
+    case 502: // Rain          heavy intensity rain             10d
+    case 503: // Rain          very heavy rain                  10d
+    case 504: // Rain          extreme rain                     10d
+        if (!cloudy && windy)
+        {
+            return wi_day_rain_wind_196x196;
+        }
+        if (!cloudy)
+        {
+            return wi_day_rain_196x196;
+        }
+        if (windy)
+        {
+            return wi_rain_wind_196x196;
+        }
+        return wi_rain_196x196;
+    case 511: // Rain          freezing rain                    13d
+        if (!cloudy)
+        {
+            return wi_day_rain_mix_196x196;
+        }
+        return wi_rain_mix_196x196;
+    case 520: // Rain          light intensity shower rain      09d
+    case 521: // Rain          shower rain                      09d
+    case 522: // Rain          heavy intensity shower rain      09d
+    case 531: // Rain          ragged shower rain               09d
+        if (!cloudy)
+        {
+            return wi_day_showers_196x196;
+        }
+        return wi_showers_196x196;
+    // Group 6xx: Snow
+    case 600: // Snow          light snow                       13d
+    case 601: // Snow          Snow                             13d
+    case 602: // Snow          Heavy snow                       13d
+        if (!cloudy && windy)
+        {
+            return wi_day_snow_wind_196x196;
+        }
+        if (!cloudy)
+        {
+            return wi_day_snow_196x196;
+        }
+        if (windy)
+        {
+            return wi_snow_wind_196x196;
+        }
+        return wi_snow_196x196;
+    case 611: // Snow          Sleet                            13d
+    case 612: // Snow          Light shower sleet               13d
+    case 613: // Snow          Shower sleet                     13d
+        if (!cloudy)
+        {
+            return wi_day_sleet_196x196;
+        }
+        return wi_sleet_196x196;
+    case 615: // Snow          Light rain and snow              13d
+    case 616: // Snow          Rain and snow                    13d
+    case 620: // Snow          Light shower snow                13d
+    case 621: // Snow          Shower snow                      13d
+    case 622: // Snow          Heavy shower snow                13d
+        if (!cloudy)
+        {
+            return wi_day_rain_mix_196x196;
+        }
+        return wi_rain_mix_196x196;
+    // Group 7xx: Atmosphere
+    case 701: // Mist          mist                             50d
+        if (!cloudy)
+        {
+            return wi_day_fog_196x196;
+        }
+        return wi_fog_196x196;
+    case 711: // Smoke         Smoke                            50d
+        return wi_smoke_196x196;
+    case 721: // Haze          Haze                             50d
+        return wi_day_haze_196x196;
+        if (!cloudy)
+        {
+            return wi_day_haze_196x196;
+        }
+        return wi_dust_196x196;
+    case 731: // Dust          sand/dust whirls                 50d
+        return wi_sandstorm_196x196;
+    case 741: // Fog           fog                              50d
+        if (!cloudy)
+        {
+            return wi_day_fog_196x196;
+        }
+        return wi_fog_196x196;
+    case 751: // Sand          sand                             50d
+        return wi_sandstorm_196x196;
+    case 761: // Dust          dust                             50d
+        return wi_dust_196x196;
+    case 762: // Ash           volcanic ash                     50d
+        return wi_volcano_196x196;
+    case 771: // Squall        squalls                          50d
+        return wi_cloudy_gusts_196x196;
+    case 781: // Tornado       tornado                          50d
+        return wi_tornado_196x196;
+    // Group 800: Clear
+    case 800: // Clear         clear sky                        01d 01n
+        if (windy)
+        {
+            return wi_strong_wind_196x196;
+        }
+        return wi_day_sunny_196x196;
+    // Group 80x: Clouds
+    case 801: // Clouds        few clouds: 11-25%               02d 02n
+        if (windy)
+        {
+            return wi_day_cloudy_gusts_196x196;
+        }
+        return wi_day_sunny_overcast_196x196;
+    case 802: // Clouds        scattered clouds: 25-50%         03d 03n
+    case 803: // Clouds        broken clouds: 51-84%            04d 04n
+        if (windy)
+        {
+            return wi_day_cloudy_gusts_196x196;
+        }
+        return wi_day_cloudy_196x196;
+    case 804: // Clouds        overcast clouds: 85-100%         04d 04n
+        if (windy)
+        {
+            return wi_cloudy_gusts_196x196;
+        }
+        return wi_cloudy_196x196;
+    default:
+        // OpenWeatherMap maybe this is a new icon in one of the existing groups
+        if (id >= 200 && id < 300)
+        {
+            return wi_thunderstorm_196x196;
+        }
+        if (id >= 300 && id < 400)
+        {
+            return wi_showers_196x196;
+        }
+        if (id >= 500 && id < 600)
+        {
+            return wi_rain_196x196;
+        }
+        if (id >= 600 && id < 700)
+        {
+            return wi_snow_196x196;
+        }
+        if (id >= 700 && id < 800)
+        {
+            return wi_fog_196x196;
+        }
+        if (id >= 800 && id < 900)
+        {
+            return wi_cloudy_196x196;
+        }
+        return wi_na_196x196;
+    }
+}
+
+/**
+ * Returns the appropriate battery icon bitmap based on the provided battery percentage.
+ * The function selects the icon based on the battery percentage, with different icons for various battery levels
+ * @param batPercent The battery percentage (0-100)
+ * @return A pointer to the appropriate battery icon bitmap
+ */
+const uint8_t *DisplayRenderer::getBatBitmap16(uint32_t batPercent)
+{
+    if (batPercent >= 93)
+    {
+        return battery_full_90deg_16x16;
+    }
+    else if (batPercent >= 79)
+    {
+        return battery_6_bar_90deg_16x16;
+    }
+    else if (batPercent >= 65)
+    {
+        return battery_5_bar_90deg_16x16;
+    }
+    else if (batPercent >= 50)
+    {
+        return battery_4_bar_90deg_16x16;
+    }
+    else if (batPercent >= 36)
+    {
+        return battery_3_bar_90deg_16x16;
+    }
+    else if (batPercent >= 22)
+    {
+        return battery_2_bar_90deg_16x16;
+    }
+    else if (batPercent >= 8)
+    {
+        return battery_1_bar_90deg_16x16;
+    }
+    else
+    { // batPercent < 8
+        return battery_0_bar_90deg_16x16;
+    }
 }

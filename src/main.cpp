@@ -28,6 +28,7 @@ OpenWeatherMapParser owmParser(
     Settings::Longitude,
     Settings::Unit(),
     Settings::LanguageCode());
+Settings settings{};
 WiFiManager wifimg;
 
 /**
@@ -67,6 +68,9 @@ void setup()
 
   deviceInformation.WiFi_Strength = wifimg.RSSI();
   deviceInformation.WiFi_Description = wifimg.getWiFidesc();
+
+  deviceInformation.settings = &settings;
+  Serial.println("[✓] Successfully linked settings to device information");
 
   if (!deviceInformation.timeManager.begin())
   {
