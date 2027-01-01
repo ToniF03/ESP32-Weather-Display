@@ -47,6 +47,7 @@ String OpenWeatherMapClient::getCurrentWeatherData()
 String OpenWeatherMapClient::getQuarterHourlyForecastData()
 {
     String url = String(quarterHourlyForecastURL) + _parameters;
+    Serial.println("[DEBUG] Fetching quarterly hourly forecast data: " + url);
     return receiveData(url.c_str());
 }
 
@@ -71,7 +72,12 @@ String OpenWeatherMapClient::receiveData(const char *URL)
         {
             if (httpCode == HTTP_CODE_OK)
             {
+                Serial.printf("[HTTPS] GET request successful, HTTP code: %d\n", httpCode);
                 response = https.getString();
+            }
+            else
+            {
+                Serial.printf("[HTTPS] GET request failed with HTTP code: %d\n", httpCode);
             }
         }
         else

@@ -101,11 +101,12 @@ QuarterHourForecast *OpenWeatherMapParser::parseQuarterHourlyForecastData()
 
     String newLink = doc["next"].as<String>();
     newLink.replace("http:", "https:");
+    Serial.println("[DEBUG] Fetching second quarter-hour forecast data: " + newLink);
     response = client.receiveData(newLink.c_str());
     error = deserializeJson(doc, response);
     if (error)
     {
-        Serial.println("[!] Error occurred while fetching the quarter-hour forecast: " + String(error.c_str()));
+        Serial.println("[!] Error occurred while fetching the second quarter-hour forecast: " + String(error.c_str()));
         return nullptr;
     }
     for (int i = 0; i < 46; i++)
